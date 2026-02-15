@@ -1,0 +1,974 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SOMNI AI — TreeHacks 2026</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Inter:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --purple: #7c3aed;
+            --blue: #2563eb;
+            --emerald: #10b981;
+            --amber: #f59e0b;
+            --red: #ef4444;
+            --teal: #14b8a6;
+            --violet: #8b5cf6;
+            
+            --gray-900: #111827;
+            --gray-600: #4b5563;
+            --gray-500: #6b7280;
+            --gray-50: #f8fafc;
+            
+            --font-display: 'Playfair Display', serif;
+            --font-body: 'Inter', sans-serif;
+            --font-mono: 'Space Mono', monospace;
+        }
+
+        body {
+            font-family: var(--font-body);
+            background: linear-gradient(135deg, #faf5ff 0%, #eff6ff 50%, #ecfdf5 100%);
+            color: var(--gray-900);
+            overflow-x: hidden;
+        }
+
+        .presentation {
+            width: 100vw;
+            height: 100vh;
+            scroll-snap-type: y mandatory;
+            overflow-y: scroll;
+        }
+
+        .slide {
+            width: 100vw;
+            height: 100vh;
+            scroll-snap-align: start;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 4rem;
+            position: relative;
+        }
+
+        .slide-content {
+            max-width: 1200px;
+            width: 100%;
+            z-index: 10;
+        }
+
+        /* Typography */
+        h1 {
+            font-family: var(--font-display);
+            font-weight: 900;
+            font-size: 5rem;
+            line-height: 1.1;
+            margin-bottom: 1.5rem;
+            background: linear-gradient(135deg, var(--purple), var(--blue), var(--emerald));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        h2 {
+            font-family: var(--font-display);
+            font-weight: 700;
+            font-size: 3.5rem;
+            line-height: 1.2;
+            margin-bottom: 2rem;
+            color: var(--gray-900);
+        }
+
+        h3 {
+            font-family: var(--font-display);
+            font-weight: 700;
+            font-size: 2rem;
+            margin-bottom: 1rem;
+            color: var(--gray-900);
+        }
+
+        .subtitle {
+            font-size: 1.5rem;
+            color: var(--gray-600);
+            margin-bottom: 2rem;
+            font-weight: 400;
+        }
+
+        .tagline {
+            font-size: 1.75rem;
+            color: var(--gray-600);
+            font-weight: 500;
+            margin-top: 2rem;
+        }
+
+        /* Bullets */
+        ul {
+            list-style: none;
+            margin: 2rem 0;
+        }
+
+        li {
+            font-size: 1.25rem;
+            color: var(--gray-600);
+            margin-bottom: 1.5rem;
+            padding-left: 2rem;
+            position: relative;
+            line-height: 1.6;
+        }
+
+        li::before {
+            content: '→';
+            position: absolute;
+            left: 0;
+            color: var(--emerald);
+            font-weight: 700;
+        }
+
+        /* Cards */
+        .card {
+            background: white;
+            border-radius: 1rem;
+            padding: 2rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            border-left: 4px solid var(--emerald);
+            margin: 1rem 0;
+        }
+
+        .card.clinical {
+            border-left-color: var(--blue);
+        }
+
+        .card.warning {
+            border-left-color: var(--amber);
+        }
+
+        /* Pipeline Flow */
+        .pipeline {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin: 3rem 0;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .pipeline-node {
+            background: white;
+            border-radius: 1rem;
+            padding: 1.5rem 2rem;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            border-top: 4px solid var(--purple);
+            min-width: 150px;
+            text-align: center;
+            position: relative;
+        }
+
+        .pipeline-node.claude { border-top-color: var(--violet); }
+        .pipeline-node.openai { border-top-color: var(--emerald); }
+        .pipeline-node.pubmed { border-top-color: var(--blue); }
+        .pipeline-node.brightdata { border-top-color: var(--amber); }
+        .pipeline-node.perplexity { border-top-color: var(--teal); }
+
+        .pipeline-node .label {
+            font-weight: 700;
+            font-size: 0.875rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--gray-600);
+            margin-bottom: 0.5rem;
+        }
+
+        .pipeline-node .name {
+            font-weight: 600;
+            font-size: 1.125rem;
+            color: var(--gray-900);
+        }
+
+        .arrow {
+            font-size: 2rem;
+            color: var(--gray-600);
+        }
+
+        /* Track Badge */
+        .track-badge {
+            display: inline-block;
+            padding: 0.5rem 1rem;
+            background: linear-gradient(135deg, var(--purple), var(--blue));
+            color: white;
+            border-radius: 2rem;
+            font-weight: 600;
+            font-size: 0.875rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 2rem;
+        }
+
+        .track-badge.greylock { background: linear-gradient(135deg, #6366f1, #8b5cf6); }
+        .track-badge.openai { background: linear-gradient(135deg, var(--emerald), #14b8a6); }
+        .track-badge.anthropic { background: linear-gradient(135deg, var(--violet), var(--purple)); }
+        .track-badge.vercel { background: linear-gradient(135deg, #000, #333); }
+        .track-badge.brightdata { background: linear-gradient(135deg, var(--amber), #f97316); }
+        .track-badge.perplexity { background: linear-gradient(135deg, var(--teal), #06b6d4); }
+        .track-badge.openevidence { background: linear-gradient(135deg, var(--blue), #3b82f6); }
+        .track-badge.impact { background: linear-gradient(135deg, var(--red), #f59e0b); }
+
+        /* Metrics */
+        .metric {
+            font-family: var(--font-mono);
+            font-size: 3rem;
+            font-weight: 700;
+            color: var(--emerald);
+        }
+
+        /* Two Column */
+        .two-col {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 3rem;
+            margin: 2rem 0;
+        }
+
+        /* Visual Elements */
+        .waveform {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 200px;
+            opacity: 0.1;
+        }
+
+        /* Feedback Arrow */
+        .feedback-loop {
+            position: relative;
+            margin: 2rem 0;
+        }
+
+        .feedback-arrow {
+            position: absolute;
+            top: -30px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: var(--emerald);
+            font-size: 2rem;
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateX(-50%) translateY(0); }
+            50% { transform: translateX(-50%) translateY(-10px); }
+        }
+
+        /* Timeline */
+        .timeline {
+            display: flex;
+            align-items: center;
+            gap: 2rem;
+            margin: 3rem 0;
+            justify-content: center;
+        }
+
+        .timeline-item {
+            text-align: center;
+            padding: 1.5rem;
+            background: white;
+            border-radius: 1rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            min-width: 200px;
+        }
+
+        .timeline-item.early {
+            border-top: 4px solid var(--emerald);
+        }
+
+        .timeline-item.late {
+            border-top: 4px solid var(--red);
+        }
+
+        .timeline-arrow {
+            font-size: 3rem;
+            color: var(--gray-600);
+        }
+
+        /* Code Display */
+        .code-snippet {
+            background: #1e293b;
+            color: #e2e8f0;
+            padding: 1.5rem;
+            border-radius: 0.5rem;
+            font-family: var(--font-mono);
+            font-size: 0.875rem;
+            overflow-x: auto;
+            margin: 1rem 0;
+        }
+
+        /* Slide Navigation Indicator */
+        .slide-indicator {
+            position: fixed;
+            right: 2rem;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .slide-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: var(--gray-500);
+            opacity: 0.3;
+            transition: all 0.3s;
+        }
+
+        .slide-dot.active {
+            opacity: 1;
+            background: var(--emerald);
+            transform: scale(1.2);
+        }
+
+        /* Animations */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .slide-content > * {
+            animation: fadeInUp 0.6s ease-out;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            h1 { font-size: 3rem; }
+            h2 { font-size: 2rem; }
+            .subtitle { font-size: 1.125rem; }
+            li { font-size: 1rem; }
+            .pipeline { flex-direction: column; }
+            .two-col { grid-template-columns: 1fr; }
+            .slide { padding: 2rem; }
+        }
+
+        /* Split Layout */
+        .split {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 3rem;
+            align-items: center;
+        }
+
+        .highlight {
+            background: linear-gradient(135deg, rgba(124, 58, 237, 0.1), rgba(16, 185, 129, 0.1));
+            padding: 0.25rem 0.75rem;
+            border-radius: 0.5rem;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+    <div class="presentation">
+        <!-- Slide 1: Title -->
+        <section class="slide">
+            <div class="slide-content" style="text-align: center;">
+                <h1>SOMNI AI</h1>
+                <div class="subtitle">Sleep Health Intelligence</div>
+                <div class="tagline">Detecting tomorrow's health crisis in tonight's sleep.</div>
+                <div style="margin-top: 3rem; font-size: 1.25rem; color: var(--gray-600);">
+                    Multi-agent clinical evidence synthesis from wearable sleep data
+                </div>
+            </div>
+            <svg class="waveform" viewBox="0 0 1200 200" xmlns="http://www.w3.org/2000/svg">
+                <path d="M0,100 Q150,20 300,100 T600,100 T900,100 T1200,100" 
+                      stroke="url(#gradient)" 
+                      stroke-width="3" 
+                      fill="none" 
+                      opacity="0.3"/>
+                <defs>
+                    <linearGradient id="gradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                        <stop offset="0%" style="stop-color:#7c3aed"/>
+                        <stop offset="50%" style="stop-color:#2563eb"/>
+                        <stop offset="100%" style="stop-color:#10b981"/>
+                    </linearGradient>
+                </defs>
+            </svg>
+        </section>
+
+        <!-- Slide 2: The Problem -->
+        <section class="slide">
+            <div class="slide-content">
+                <h2>Your smartwatch knows something. Do you?</h2>
+                <ul>
+                    <li>100M+ people have wearables; data is underused</li>
+                    <li>"I slept 6 hours" — compared to what? What does it mean for health?</li>
+                    <li>Traditional apps give charts; we give <span class="highlight">clinical intelligence</span></li>
+                </ul>
+                <div class="card" style="margin-top: 3rem;">
+                    <h3>The Opportunity</h3>
+                    <p style="color: var(--gray-600); line-height: 1.6;">Early detection before disease manifests. Preventive, equitable access to health intelligence.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Slide 3: What We Built -->
+        <section class="slide">
+            <div class="slide-content">
+                <h2>One pipeline. Five AI systems. Evidence-based reports.</h2>
+                <div class="pipeline">
+                    <div class="pipeline-node">
+                        <div class="label">Step 1</div>
+                        <div class="name">Upload</div>
+                        <div style="font-size: 0.75rem; color: var(--gray-500); margin-top: 0.5rem;">Apple Health<br>Fitbit / Oura</div>
+                    </div>
+                    <div class="arrow">→</div>
+                    <div class="pipeline-node">
+                        <div class="label">Step 2</div>
+                        <div class="name">Statistical</div>
+                        <div style="font-size: 0.75rem; color: var(--gray-500); margin-top: 0.5rem;">z-scores, SHDI<br>Phenotype</div>
+                    </div>
+                    <div class="arrow">→</div>
+                    <div class="pipeline-node">
+                        <div class="label">Step 3</div>
+                        <div class="name">Multi-Agent</div>
+                        <div style="font-size: 0.75rem; color: var(--gray-500); margin-top: 0.5rem;">5 AI systems<br>Orchestrated</div>
+                    </div>
+                    <div class="arrow">→</div>
+                    <div class="pipeline-node">
+                        <div class="label">Step 4</div>
+                        <div class="name">Reports</div>
+                        <div style="font-size: 0.75rem; color: var(--gray-500); margin-top: 0.5rem;">Patient +<br>Clinical</div>
+                    </div>
+                </div>
+                
+                <div style="margin-top: 3rem;">
+                    <h3 style="margin-bottom: 2rem;">AI Systems in the Loop</h3>
+                    <div style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 1rem;">
+                        <div class="pipeline-node claude" style="min-width: auto;">
+                            <div class="label">Claude</div>
+                            <div style="font-size: 0.875rem; margin-top: 0.5rem;">Orchestrator</div>
+                        </div>
+                        <div class="pipeline-node openai" style="min-width: auto;">
+                            <div class="label">OpenAI</div>
+                            <div style="font-size: 0.875rem; margin-top: 0.5rem;">GPT 5.2 Reasoning</div>
+                        </div>
+                        <div class="pipeline-node pubmed" style="min-width: auto;">
+                            <div class="label">PubMed</div>
+                            <div style="font-size: 0.875rem; margin-top: 0.5rem;">Literature</div>
+                        </div>
+                        <div class="pipeline-node brightdata" style="min-width: auto;">
+                            <div class="label">BrightData</div>
+                            <div style="font-size: 0.875rem; margin-top: 0.5rem;">Guidelines</div>
+                        </div>
+                        <div class="pipeline-node perplexity" style="min-width: auto;">
+                            <div class="label">Perplexity</div>
+                            <div style="font-size: 0.875rem; margin-top: 0.5rem;">Consensus</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Slide 4: Greylock -->
+        <section class="slide">
+            <div class="slide-content">
+                <div class="track-badge greylock">Greylock — 5+ APIs + Feedback Loop</div>
+                <h2>Agent that reasons about feedback</h2>
+                <ul>
+                    <li><strong>Sequence:</strong> Claude (orchestrator) → OpenAI GPT 5.2 (medical reasoning) → PubMed (literature) → BrightData (guidelines) → Perplexity Sonar (consensus)</li>
+                    <li><strong>Autonomous:</strong> Order chosen dynamically each run — no fixed script</li>
+                    <li><strong>Feedback loop:</strong> <code>assess_evidence_quality</code> tool evaluates consistency; returns <code>refine_query</code> / <code>broaden_query</code> / <code>proceed</code></li>
+                    <li>When conflicts detected, Claude refines search and re-queries before writing reports</li>
+                </ul>
+                
+                <div class="feedback-loop" style="margin-top: 3rem;">
+                    <div class="feedback-arrow">↻</div>
+                    <div class="card">
+                        <h3>Pipeline Tracking</h3>
+                        <p style="color: var(--gray-600); line-height: 1.6; margin-top: 1rem;">
+                            Every run logs: <span class="highlight">anthropicTurns</span>, <span class="highlight">pubmedQueries</span>, <span class="highlight">openaiGPT52Used</span>, <span class="highlight">brightDataUsed</span>, <span class="highlight">perplexityCalls</span>
+                        </p>
+                    </div>
+                </div>
+                
+                <div class="tagline" style="font-size: 1.25rem; margin-top: 2rem;">
+                    "Our agent doesn't follow a fixed script. It decides when to call each API and when to re-search based on evidence quality."
+                </div>
+            </div>
+        </section>
+
+        <!-- Slide 5: OpenAI -->
+        <section class="slide">
+            <div class="slide-content">
+                <div class="track-badge openai">OpenAI — Creative Use of API</div>
+                <h2>GPT 5.2 as medical reasoning engine</h2>
+                
+                <div class="two-col">
+                    <div>
+                        <ul>
+                            <li>We use <strong>GPT 5.2</strong> with a dedicated <strong>developer (system) prompt</strong></li>
+                            <li>Framed as research associations and risk domain ranking — no diagnosis, no disease probabilities</li>
+                            <li><strong>Structured reasoning:</strong> Ranked risk domains, confidence levels, screening suggestions</li>
+                            <li>Explicit <strong>reasoning trace</strong> returned</li>
+                            <li><code>reasoning_effort</code> set for extended reasoning</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <div class="card clinical">
+                            <h3>GPT 5.2 Output Structure</h3>
+                            <div style="margin-top: 1rem; font-family: var(--font-mono); font-size: 0.875rem; color: var(--gray-600);">
+                                {<br>
+                                &nbsp;&nbsp;ranked_risk_domains: [...],<br>
+                                &nbsp;&nbsp;confidence_levels: {...},<br>
+                                &nbsp;&nbsp;preventive_screening: [...],<br>
+                                &nbsp;&nbsp;reasoning_trace: "..."<br>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="tagline" style="font-size: 1.25rem; margin-top: 2rem;">
+                    "We use GPT 5.2 creatively as a clinical reasoning engine: a specialized system prompt keeps it in the lane of research associations while we get explicit step-by-step reasoning."
+                </div>
+            </div>
+        </section>
+
+        <!-- Slide 6: Anthropic -->
+        <section class="slide">
+            <div class="slide-content">
+                <div class="track-badge anthropic">Anthropic — Best Agent + Human Flourishing</div>
+                <h2>Autonomous agent & human-centered design</h2>
+                
+                <div class="split">
+                    <div>
+                        <h3>Best Agent</h3>
+                        <ul>
+                            <li>Claude orchestrator with <strong>5 tools</strong></li>
+                            <li>No hand-coded sequence — agent chooses when to call each API</li>
+                            <li>Real problem: turning messy wearable data into evidence-based health intelligence</li>
+                        </ul>
+                        <div class="card" style="margin-top: 2rem;">
+                            <div style="font-size: 0.875rem; color: var(--gray-600);">
+                                <strong>Autonomous tool loop:</strong><br>
+                                PubMed → GPT 5.2 → BrightData → Perplexity → Assess → Refine → Re-query
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <h3>Human Flourishing</h3>
+                        <ul>
+                            <li>Patient report at <strong>8th-grade reading level</strong></li>
+                            <li>Opening validates the user: "not to diagnose or alarm"</li>
+                            <li>Hopeful tone, clear next steps</li>
+                            <li>Designed to be read with a <strong>family member</strong></li>
+                        </ul>
+                        <div class="card" style="margin-top: 2rem; border-left-color: var(--violet);">
+                            <div style="font-style: italic; color: var(--gray-600); font-size: 0.95rem; line-height: 1.6;">
+                                "Taking an interest in your sleep patterns is a positive step… designed to help you and your healthcare provider have informed conversations — not to diagnose or alarm."
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="tagline" style="font-size: 1.25rem; margin-top: 2rem;">
+                    "The brain of the app is a Claude agent. The heart is an empathetic patient report you could read with a parent or partner."
+                </div>
+            </div>
+        </section>
+
+        <!-- Slide 7: Vercel -->
+        <section class="slide">
+            <div class="slide-content">
+                <div class="track-badge vercel">Vercel — Production-Ready Platform</div>
+                <h2>One deploy, zero backend servers</h2>
+                
+                <ul>
+                    <li><strong>Single deployment:</strong> Next.js 14 App Router + serverless API routes</li>
+                    <li>No Python on Vercel — analysis runs in <strong>TypeScript</strong> (<code>lib/sleep-analysis/</code>)</li>
+                    <li><strong>API routes:</strong> <code>analyze</code>, <code>get-analysis</code>, <code>generate-reports</code>, <code>export-pdf</code> (Node runtime for PDF)</li>
+                    <li><strong>Caching:</strong> Analysis and reports cached (in-memory or optional Vercel KV) for fast repeat views</li>
+                </ul>
+                
+                <div style="margin-top: 3rem; display: flex; gap: 2rem; justify-content: center; flex-wrap: wrap;">
+                    <div class="card" style="flex: 1; min-width: 250px;">
+                        <h3 style="font-size: 1.25rem;">Tech Stack</h3>
+                        <div style="margin-top: 1rem; color: var(--gray-600); line-height: 2;">
+                            ✓ Next.js 14<br>
+                            ✓ TypeScript analysis<br>
+                            ✓ Serverless functions<br>
+                            ✓ Edge-ready
+                        </div>
+                    </div>
+                    <div class="card" style="flex: 1; min-width: 250px;">
+                        <h3 style="font-size: 1.25rem;">Developer Experience</h3>
+                        <div style="margin-top: 1rem; color: var(--gray-600); line-height: 2;">
+                            ✓ Single codebase<br>
+                            ✓ No separate backend<br>
+                            ✓ Instant deploys<br>
+                            ✓ Zero config
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="tagline" style="font-size: 1.25rem; margin-top: 2rem;">
+                    "The whole app runs on Vercel. One deploy, no separate backend — we brought the analysis engine into the frontend repo in TypeScript."
+                </div>
+            </div>
+        </section>
+
+        <!-- Slide 8: BrightData + Perplexity -->
+        <section class="slide">
+            <div class="slide-content">
+                <h2>Real-world data in the loop</h2>
+                
+                <div class="two-col">
+                    <div>
+                        <div class="track-badge brightdata">BrightData — Innovative Use</div>
+                        <div class="card warning">
+                            <h3>Guidelines & Disparities</h3>
+                            <ul style="margin-top: 1rem;">
+                                <li>Pull <strong>public health guidelines</strong> (CDC/AHA-style)</li>
+                                <li>Ground recommendations in current clinical standards</li>
+                                <li><strong>Disparity data:</strong> population-level risk context</li>
+                                <li>Real API when key is set; mock for demo fallback</li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <div class="track-badge perplexity">Perplexity — Sonar Excellence</div>
+                        <div class="card clinical">
+                            <h3>Consensus Engine</h3>
+                            <ul style="margin-top: 1rem;">
+                                <li>Query for <strong>consensus and controversy</strong> in literature</li>
+                                <li>Reports reflect where evidence agrees and where it's debated</li>
+                                <li><strong>Citations</strong> feed into report calibration</li>
+                                <li>Real-world value: honest uncertainty</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="tagline" style="font-size: 1.25rem; margin-top: 2rem; text-align: center;">
+                    "BrightData grounds us in guidelines and disparities; Perplexity Sonar tells us where the evidence agrees and where it's still debated."
+                </div>
+            </div>
+        </section>
+
+        <!-- Slide 9: OpenEvidence -->
+        <section class="slide">
+            <div class="slide-content">
+                <div class="track-badge openevidence">OpenEvidence — Clinical Data → Product</div>
+                <h2>Clinical data into understanding & care</h2>
+                
+                <div style="margin-top: 3rem; text-align: center;">
+                    <div style="display: flex; align-items: center; justify-content: center; gap: 2rem; margin-bottom: 3rem;">
+                        <div class="card" style="flex: 1; max-width: 300px;">
+                            <h3 style="font-size: 1.25rem; color: var(--blue);">Clinical Data In</h3>
+                            <div style="margin-top: 1rem; color: var(--gray-600); font-size: 0.95rem;">
+                                PubMed<br>
+                                Guidelines<br>
+                                Sonar Consensus
+                            </div>
+                        </div>
+                        
+                        <div style="font-size: 3rem; color: var(--emerald);">→</div>
+                        
+                        <div class="card" style="flex: 1; max-width: 300px;">
+                            <h3 style="font-size: 1.25rem; color: var(--emerald);">Product Out</h3>
+                            <div style="margin-top: 1rem; color: var(--gray-600); font-size: 0.95rem;">
+                                Patient Report<br>
+                                Clinical Report
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="two-col" style="margin-top: 3rem;">
+                    <div class="card">
+                        <h3>Patient Report</h3>
+                        <div style="margin-top: 1rem; color: var(--gray-600); line-height: 1.6;">
+                            Improves <strong>understanding</strong> and next steps
+                        </div>
+                    </div>
+                    <div class="card clinical">
+                        <h3>Clinical Report</h3>
+                        <div style="margin-top: 1rem; color: var(--gray-600); line-height: 1.6;">
+                            Supports <strong>decision-making</strong> and <strong>care delivery</strong><br>
+                            GRADE-style evidence, screening suggestions
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="tagline" style="font-size: 1.25rem; margin-top: 2rem; text-align: center;">
+                    "We don't invent evidence — we turn existing clinical data into two reports that improve understanding for the patient and decisions for the clinician."
+                </div>
+            </div>
+        </section>
+
+        <!-- Slide 10: Most Impactful -->
+        <section class="slide">
+            <div class="slide-content">
+                <div class="track-badge impact">TreeHacks Most Impactful</div>
+                <h2>Early detection, not late diagnosis</h2>
+                
+                <div class="timeline">
+                    <div class="timeline-item early">
+                        <div class="metric" style="font-size: 2rem;">Early</div>
+                        <div style="margin-top: 1rem; font-weight: 600; color: var(--gray-900);">Patterns</div>
+                        <div style="margin-top: 0.5rem; color: var(--gray-600); font-size: 0.95rem;">
+                            Sleep trajectory shifts<br>
+                            Research associations<br>
+                            Preventive action
+                        </div>
+                    </div>
+                    
+                    <div class="timeline-arrow">→</div>
+                    
+                    <div class="timeline-item late">
+                        <div class="metric" style="font-size: 2rem; color: var(--red);">Late</div>
+                        <div style="margin-top: 1rem; font-weight: 600; color: var(--gray-900);">Disease</div>
+                        <div style="margin-top: 0.5rem; color: var(--gray-600); font-size: 0.95rem;">
+                            Clinical diagnosis<br>
+                            Reactive treatment<br>
+                            Higher burden
+                        </div>
+                    </div>
+                </div>
+                
+                <div style="margin-top: 4rem;">
+                    <h3>Why It Matters</h3>
+                    <ul>
+                        <li><strong>Thesis:</strong> Sleep is an early warning system. We detect trajectory shifts before clinical disease.</li>
+                        <li><strong>Impact:</strong> Reduce burden on healthcare; support preventive, equitable access; bridge gaps where sleep labs are scarce.</li>
+                        <li><strong>Responsible:</strong> Not diagnostic; research associations; disclaimers; confidence and uncertainty in every report.</li>
+                    </ul>
+                </div>
+                
+                <div class="tagline" style="font-size: 1.25rem; margin-top: 2rem;">
+                    "We're not diagnosing — we're surfacing research-backed patterns so people can act earlier and have better conversations with their doctors."
+                </div>
+            </div>
+        </section>
+
+        <!-- Slide 11: Technical Deep Dive -->
+        <section class="slide">
+            <div class="slide-content">
+                <h2>Under the hood</h2>
+                
+                <div class="two-col">
+                    <div>
+                        <h3>Statistical Engine</h3>
+                        <ul>
+                            <li>30-day baseline (mean, std, RMSSD)</li>
+                            <li>z-scores with <strong>SEM</strong> for last 7 days</li>
+                            <li><strong>SHDI</strong> (Sleep Health Deviation Index): weighted composite</li>
+                            <li>Phenotype classification: fragmentation / deep reduction / REM instability / efficiency</li>
+                            <li>Aligned with Nature Medicine SleepFM-style longitudinal deviation</li>
+                        </ul>
+                    </div>
+                    
+                    <div>
+                        <h3>Orchestrator & Parsers</h3>
+                        <ul>
+                            <li><strong>Claude Messages API:</strong> 5 tools, multi-turn loop, up to 15 turns</li>
+                            <li>Pipeline step logging: <code>pipelineSteps[]</code> and <code>UsageMetrics</code></li>
+                            <li>Feedback-driven refinement via <code>assess_evidence_quality</code></li>
+                            <li><strong>Parsers:</strong> Apple Health XML, Fitbit CSV, Oura CSV (14-day minimum)</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <div class="card" style="margin-top: 2rem;">
+                    <h3>SHDI Components (Weighted)</h3>
+                    <div style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 1rem; margin-top: 1rem;">
+                        <div style="text-align: center;">
+                            <div class="metric" style="font-size: 1.5rem;">30%</div>
+                            <div style="color: var(--gray-600); font-size: 0.875rem; margin-top: 0.5rem;">Fragmentation</div>
+                        </div>
+                        <div style="text-align: center;">
+                            <div class="metric" style="font-size: 1.5rem;">25%</div>
+                            <div style="color: var(--gray-600); font-size: 0.875rem; margin-top: 0.5rem;">Deep Sleep</div>
+                        </div>
+                        <div style="text-align: center;">
+                            <div class="metric" style="font-size: 1.5rem;">20%</div>
+                            <div style="color: var(--gray-600); font-size: 0.875rem; margin-top: 0.5rem;">REM</div>
+                        </div>
+                        <div style="text-align: center;">
+                            <div class="metric" style="font-size: 1.5rem;">15%</div>
+                            <div style="color: var(--gray-600); font-size: 0.875rem; margin-top: 0.5rem;">Efficiency</div>
+                        </div>
+                        <div style="text-align: center;">
+                            <div class="metric" style="font-size: 1.5rem;">10%</div>
+                            <div style="color: var(--gray-600); font-size: 0.875rem; margin-top: 0.5rem;">Variability</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Slide 12: Demo Flow -->
+        <section class="slide">
+            <div class="slide-content">
+                <h2>See it in action</h2>
+                
+                <div style="margin-top: 3rem;">
+                    <div class="pipeline">
+                        <div class="pipeline-node">
+                            <div class="label">1</div>
+                            <div class="name">Upload</div>
+                            <div style="font-size: 0.75rem; color: var(--gray-500); margin-top: 0.5rem;">30-day CSV/XML</div>
+                        </div>
+                        <div class="arrow">→</div>
+                        <div class="pipeline-node">
+                            <div class="label">2</div>
+                            <div class="name">Analysis</div>
+                            <div style="font-size: 0.75rem; color: var(--gray-500); margin-top: 0.5rem;">SHDI, z-scores<br>Phenotype</div>
+                        </div>
+                        <div class="arrow">→</div>
+                        <div class="pipeline-node">
+                            <div class="label">3</div>
+                            <div class="name">Patient Report</div>
+                            <div style="font-size: 0.75rem; color: var(--gray-500); margin-top: 0.5rem;">Empathetic<br>8th-grade</div>
+                        </div>
+                        <div class="arrow">→</div>
+                        <div class="pipeline-node clinical">
+                            <div class="label">4</div>
+                            <div class="name">Clinical Report</div>
+                            <div style="font-size: 0.75rem; color: var(--gray-500); margin-top: 0.5rem;">GRADE<br>Evidence table</div>
+                        </div>
+                        <div class="arrow">→</div>
+                        <div class="pipeline-node">
+                            <div class="label">5</div>
+                            <div class="name">Pipeline Logs</div>
+                            <div style="font-size: 0.75rem; color: var(--gray-500); margin-top: 0.5rem;">5 API calls<br>Tracked</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card" style="margin-top: 3rem; text-align: center; background: linear-gradient(135deg, rgba(124, 58, 237, 0.05), rgba(16, 185, 129, 0.05));">
+                    <div style="font-size: 1.5rem; font-weight: 700; color: var(--gray-900); margin-bottom: 1rem;">
+                        One file. Five APIs. Two reports.
+                    </div>
+                    <div style="font-size: 1.125rem; color: var(--gray-600);">
+                        No diagnosis — just evidence and next steps.
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Slide 13: Closing -->
+        <section class="slide">
+            <div class="slide-content" style="text-align: center;">
+                <h1>SOMNI AI</h1>
+                <div class="subtitle">Detecting tomorrow's health crisis in tonight's sleep.</div>
+                <div style="margin-top: 3rem;">
+                    <div style="font-size: 1.5rem; color: var(--gray-600); margin-bottom: 1rem;">
+                        Multi-agent clinical evidence synthesis
+                    </div>
+                    <div style="font-size: 1.25rem; color: var(--gray-600); margin-bottom: 1rem;">
+                        Early detection • Evidence-based • Human-centered
+                    </div>
+                </div>
+                
+                <div style="margin-top: 4rem; font-size: 2rem; font-family: var(--font-display); font-weight: 700; color: var(--gray-900);">
+                    Questions?
+                </div>
+            </div>
+            <svg class="waveform" viewBox="0 0 1200 200" xmlns="http://www.w3.org/2000/svg">
+                <path d="M0,100 Q150,20 300,100 T600,100 T900,100 T1200,100" 
+                      stroke="url(#gradient2)" 
+                      stroke-width="3" 
+                      fill="none" 
+                      opacity="0.3"/>
+                <defs>
+                    <linearGradient id="gradient2" x1="0%" y1="0%" x2="100%" y2="0%">
+                        <stop offset="0%" style="stop-color:#7c3aed"/>
+                        <stop offset="50%" style="stop-color:#2563eb"/>
+                        <stop offset="100%" style="stop-color:#10b981"/>
+                    </linearGradient>
+                </defs>
+            </svg>
+        </section>
+    </div>
+
+    <!-- Slide Navigation Indicator -->
+    <div class="slide-indicator">
+        <div class="slide-dot active"></div>
+        <div class="slide-dot"></div>
+        <div class="slide-dot"></div>
+        <div class="slide-dot"></div>
+        <div class="slide-dot"></div>
+        <div class="slide-dot"></div>
+        <div class="slide-dot"></div>
+        <div class="slide-dot"></div>
+        <div class="slide-dot"></div>
+        <div class="slide-dot"></div>
+        <div class="slide-dot"></div>
+        <div class="slide-dot"></div>
+        <div class="slide-dot"></div>
+    </div>
+
+    <script>
+        // Update slide indicator on scroll
+        const slides = document.querySelectorAll('.slide');
+        const dots = document.querySelectorAll('.slide-dot');
+        
+        const presentation = document.querySelector('.presentation');
+        presentation.addEventListener('scroll', () => {
+            const scrollPosition = presentation.scrollTop;
+            const slideHeight = window.innerHeight;
+            const currentSlide = Math.round(scrollPosition / slideHeight);
+            
+            dots.forEach((dot, index) => {
+                if (index === currentSlide) {
+                    dot.classList.add('active');
+                } else {
+                    dot.classList.remove('active');
+                }
+            });
+        });
+
+        // Keyboard navigation
+        document.addEventListener('keydown', (e) => {
+            const scrollPosition = presentation.scrollTop;
+            const slideHeight = window.innerHeight;
+            const currentSlide = Math.round(scrollPosition / slideHeight);
+            
+            if (e.key === 'ArrowDown' || e.key === 'ArrowRight') {
+                e.preventDefault();
+                if (currentSlide < slides.length - 1) {
+                    slides[currentSlide + 1].scrollIntoView({ behavior: 'smooth' });
+                }
+            } else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
+                e.preventDefault();
+                if (currentSlide > 0) {
+                    slides[currentSlide - 1].scrollIntoView({ behavior: 'smooth' });
+                }
+            }
+        });
+
+        // Click on dots to navigate
+        dots.forEach((dot, index) => {
+            dot.addEventListener('click', () => {
+                slides[index].scrollIntoView({ behavior: 'smooth' });
+            });
+        });
+    </script>
+</body>
+</html>
